@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Area Claim",
+  "description": "Cut lines across the field to claim territory and reveal a hidden painting, while dodging the tangle and the sparks. Free arcade game in your browser.",
+  "about": "Area Claim is inspired by one of the great arcade classics. You control a small glowing diamond that runs along the edge of a dark field. Step off the edge and you start drawing a line across open space. Get back to the safe border and the area you have cut off is yours, revealing a piece of the painting hidden underneath.\n\nThe field is not empty. A colourful tangle of lines bounces around the open space, and if it touches the line you are drawing you lose a life. Sparks also appear and race along the borders, so you cannot sit still for long. The part of the field that the tangle is in always stays open, so plan your cuts to trap it in a shrinking space.\n\nClaim 75 percent of the field to clear the level and see more of the picture: a sunset over the hills, the northern lights above snowy peaks and a tropical island. Every extra percent above the target adds bonus points.",
+  "howToPlay": "Swipe or use the arrow keys to move along the edge. Move into the open field to draw a line, and return to the edge to claim the enclosed area. Do not let the tangle touch your line or the sparks catch you. Claim 75% to finish the level.",
+  "controls": [
+    {
+      "input": "Swipe / drag",
+      "action": "Change direction"
+    },
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Move"
+    },
+    {
+      "input": "Release",
+      "action": "Stop on the edge"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Small, quick cuts are safer than long ones.",
+    "Cut off big areas when the tangle is far away.",
+    "Your line is only vulnerable while you are drawing it.",
+    "Watch where the sparks are before you stop on the edge."
+  ],
+  "faq": [
+    {
+      "question": "Is Area Claim free to play?",
+      "answer": "Yes. Area Claim is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "Which side of my line gets claimed?",
+      "answer": "The side without the tangle. The area where the tangle is bouncing always stays open."
+    },
+    {
+      "question": "How many lives do I have?",
+      "answer": "Three for the whole game. Lives carry over from one level to the next."
+    }
+  ],
+  "category": "Arcade",
+  "tags": [
+    "arcade",
+    "territory",
+    "classic",
+    "lines",
+    "retro"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

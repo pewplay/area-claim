@@ -308,11 +308,15 @@
     box.appendChild(side);
     box.appendChild(main);
 
+    // Intestazione sempre uguale in ogni stato (menu, pausa, fine): icona + nome del gioco,
+    // lo stato ("Paused", "Game over"…) sta sopra in piccolo. Così il pannello non cambia aspetto.
     const head = el('div', 'menu-head');
-    if (opt.icon) { const ic = gameIcon(64); if (ic) head.appendChild(ic); }
+    { const ic = gameIcon(52); if (ic) head.appendChild(ic); }
     const titles = el('div', 'menu-titles');
-    if (opt.eyebrow) titles.appendChild(el('div', 'menu-eyebrow', opt.eyebrow));
-    const h = el('h1', '', opt.title || '');
+    const gameTitle = (PP.game && PP.game.title) || opt.title || '';
+    const state = opt.kind === 'main' ? (opt.eyebrow || 'Main menu') : (opt.title || '');
+    titles.appendChild(el('div', 'menu-eyebrow', state));
+    const h = el('h1', '', gameTitle);
     h.id = 'overlay-title';
     titles.appendChild(h);
     head.appendChild(titles);
@@ -489,7 +493,6 @@
           { label: 'Menu', onClick: PP.showMain },
         ],
       });
-      if (record) box.classList.add('celebrate');
     }, PP.game.overDelay === undefined ? 650 : PP.game.overDelay);
   };
   // result({ title, score, label, best, record, stats:[{label,value}], text, buttons })

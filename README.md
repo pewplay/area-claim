@@ -2,7 +2,7 @@
 
 ▶ **[Play Area Claim on PewPlay](https://www.pewplay.com/area-claim/)** — free, in your browser, no download.
 
-Cut lines across the field to claim territory and reveal a hidden painting, while dodging the tangle and the sparks. Free arcade game in your browser.
+Cut lines across the field to claim territory and uncover a hidden poster, while dodging the tangle and the sparks. Free arcade game in your browser.
 
 ## How to play
 
@@ -23,7 +23,3 @@ No build step: open `index.html` in a browser, or serve the folder with any stat
 
 Made by [PewPlay](https://www.pewplay.com). Code under [MIT](LICENSE), artwork, sounds and texts under [CC BY 4.0](LICENSE-ASSETS).
 You can reuse it, also commercially, as long as you credit PewPlay: see [CREDITS.md](CREDITS.md).
-
-## Notes
-
-Cut lines across the field to claim territory and reveal a hidden painting, while dodging the tangle and the sparks. Free arcade game in your browser.

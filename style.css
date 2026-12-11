@@ -284,3 +284,32 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .overlay-content.enter, .overlay-content.enter > *, .menu-icon, .record-badge { animation: none; }
 }
+
+/* ── AREA CLAIM: tema "manifesto stampato" ──────── */
+:root { --icon-bg: #23324a; --icon-fg: #f7f1e3; }
+.icon-btn { border-radius: 6px; border: 2px solid #23201c; box-shadow: 3px 3px 0 #23201c; }
+.overlay { background: rgba(239, 230, 210, 0.55); }
+.overlay-content {
+  background: #23324a;
+  color: #f7f1e3;
+  border: 3px solid #23201c;
+  border-radius: 8px;
+  box-shadow: 8px 8px 0 #23201c;
+}
+.overlay-content h1 {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: #e9b44c;
+  text-shadow: 3px 3px 0 #23201c;
+  letter-spacing: 0;
+}
+.menu-eyebrow, .choice-label, .stat-label, .score-label { color: #e9b44c; }
+.menu-icon { border-radius: 6px; box-shadow: 4px 4px 0 #23201c; }
+.stat { background: #1b2638; border: 2px solid #23201c; border-radius: 6px; }
+.btn { border-radius: 6px; border: 2px solid #23201c; background: #31445f; box-shadow: 3px 3px 0 #23201c; }
+.btn.primary { background: #e8553d; color: #f7f1e3; box-shadow: 4px 4px 0 #23201c; }
+.kind-main .btn.primary { border-radius: 6px; }
+.btn.ghost { box-shadow: none; border-color: transparent; }
+kbd { background: #1b2638; border-color: #23201c; color: #e9b44c; }
+.help { background: #1b2638; border-radius: 6px; }

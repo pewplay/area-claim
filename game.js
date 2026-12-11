@@ -1,7 +1,7 @@
 // ================================================================
 //  AREA CLAIM — PewPlay
-//  @bg #efe6d2
-//  @accent #e8553d
+//  @bg #0a0a0f
+//  @accent #7c5cfc
 //  Ritaglia il campo come nel classico arcade: parti dal bordo,
 //  traccia una linea nell'area libera e chiudila tornando al bordo.
 //  La parte senza nemici diventa tua e rivela un quadro dipinto.
@@ -136,7 +136,7 @@
   }
 
   // ── ARTE DA RIVELARE: manifesti piatti in stile stampa, solo forme e colori pieni ──
-  const P = { ink: '#23201c', paper: '#f7f1e3', mustard: '#e9b44c', teal: '#1f9e89', tomato: '#e8553d', sky: '#8fc6d8', navy: '#23324a', blue: '#4f7cac', sand: '#e6caa0', green: '#5e8c4a', plum: '#7b3f61' };
+  const P = { ink: '#23201c', paper: '#f7f1e3', mustard: '#e9b44c', teal: '#1f9e89', tomato: '#e8553d', sky: '#8fc6d8', navy: '#171724', blue: '#4f7cac', sand: '#e6caa0', green: '#5e8c4a', plum: '#7b3f61' };
   const sprites = {};
   function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
   function sprite(key, w, h, paint) {
@@ -199,10 +199,9 @@
   function draw(ctx, W, H) {
     if (!G) prep();
     layout();
-    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(35,32,28,.05)'; for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
+    ctx.fillStyle = '#0a0a0f'; ctx.fillRect(0, 0, W, H);
     const { ox, oy, pw, ph, cs, rot } = geo;
     // campo libero: blu ardesia a tratteggio diagonale, cornice con ombra da stampa
-    ctx.fillStyle = P.ink; ctx.fillRect(ox + 6, oy + 6, pw, ph);
     ctx.fillStyle = P.navy; ctx.fillRect(ox, oy, pw, ph);
     ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, pw, ph); ctx.clip(); ctx.strokeStyle = 'rgba(247,241,227,.06)'; ctx.lineWidth = 2; for (let d = -ph; d < pw; d += 10) { ctx.beginPath(); ctx.moveTo(ox + d, oy + ph); ctx.lineTo(ox + d + ph, oy); ctx.stroke(); } ctx.restore();
     // area conquistata: maschera in scala 1:1 con la griglia, sopra il quadro
@@ -234,15 +233,15 @@
     // scintille
     for (const s of G.sparks) { const p = cellPx(s.x, s.y); ctx.fillStyle = P.mustard; ctx.beginPath(); ctx.arc(p.x, p.y, cs * 1.4, 0, 7); ctx.fill(); ctx.strokeStyle = P.mustard; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (let k = 0; k < 4; k++) { const a = PP.time * 12 + k * 1.57; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * cs * 2.4, p.y + Math.sin(a) * cs * 2.4); ctx.stroke(); } }
     // giocatore: diamante
-    if (!G.dead || Math.floor(G.dead * 12) % 2) { const p = cellPx(G.px, G.py), r = Math.max(5, cs * 2.2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.ink; ctx.fillRect(-r / 2 - 2, -r / 2 - 2, r + 4, r + 4); ctx.fillStyle = G.drawing ? P.tomato : P.teal; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.fillStyle = P.paper; ctx.fillRect(-r / 5, -r / 5, r / 2.5, r / 2.5); ctx.restore(); }
-    ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.strokeRect(ox - 1.5, oy - 1.5, pw + 3, ph + 3);
+    if (!G.dead || Math.floor(G.dead * 12) % 2) { const p = cellPx(G.px, G.py), r = Math.max(5, cs * 2.2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = G.drawing ? P.tomato : P.teal; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.fillStyle = P.paper; ctx.fillRect(-r / 5, -r / 5, r / 2.5, r / 2.5); ctx.restore(); }
+    ctx.strokeStyle = '#252532'; ctx.lineWidth = 2; ctx.strokeRect(ox - 2, oy - 2, pw + 4, ph + 4);
     // HUD
-    PP.text(`${G.score}`, 14, 26, 22, P.ink, 'left', 900); PP.text(`LEVEL ${G.lv + 1}`, 14, 46, 11, P.tomato, 'left', 800);
+    PP.text(`${G.score}`, 14, 26, 22, '#f2f2f7', 'left', 800); PP.text(`Level ${G.lv + 1}`, 14, 46, 11, '#a1a1b3', 'left', 700);
     const bw = Math.min(220, W - 230), bx = W / 2 - bw / 2;
-    if (bw > 60) { ctx.fillStyle = P.ink; ctx.fillRect(bx - 2, 22, bw + 4, 14); ctx.fillStyle = P.sand; ctx.fillRect(bx, 24, bw, 10); ctx.fillStyle = P.teal; ctx.fillRect(bx, 24, bw * clamp(G.pct / TARGET, 0, 1), 10); PP.text(`${Math.round(G.pct * 100)}% of 75%`, W / 2, 48, 11, P.ink, 'center', 800); }
-    for (let i = 0; i < G.lives; i++) { ctx.save(); ctx.translate(W < 560 ? 20 + i * 18 : W - 130 - i * 18, W < 560 ? 64 : 30); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.ink; ctx.fillRect(-6, -6, 12, 12); ctx.fillStyle = P.teal; ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
-    if (G.msgT > 0) { ctx.globalAlpha = clamp(G.msgT, 0, 1); PP.text(G.msg, W / 2 + 3, oy + ph / 2 + 3, 36, P.ink, 'center', 900); PP.text(G.msg, W / 2, oy + ph / 2, 36, P.mustard, 'center', 900); ctx.globalAlpha = 1; }
-    if (G.pct < 0.02 && !G.drawing && !frozen && !auto) PP.text(W < 620 ? 'Swipe to move · leave the edge, come back to claim' : 'Swipe or use arrows to move · leave the edge to draw, return to claim', W / 2, H - 14, W < 620 ? 11 : 12, P.ink, 'center', 750);
+    if (bw > 60) { ctx.fillStyle = '#1c1c27'; PP.rr(bx, 23, bw, 10, 5); ctx.fill(); ctx.fillStyle = '#7c5cfc'; PP.rr(bx, 23, Math.max(10, bw * clamp(G.pct / TARGET, 0, 1)), 10, 5); ctx.fill(); PP.text(`${Math.round(G.pct * 100)}% of 75%`, W / 2, 48, 11, '#a1a1b3', 'center', 700); }
+    for (let i = 0; i < G.lives; i++) { ctx.save(); ctx.translate(W < 560 ? 20 + i * 18 : W - 130 - i * 18, W < 560 ? 64 : 30); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.teal; ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
+    if (G.msgT > 0) { ctx.globalAlpha = clamp(G.msgT, 0, 1); PP.text(G.msg, W / 2, oy + ph / 2 + 2, 36, 'rgba(0,0,0,.5)', 'center', 800); PP.text(G.msg, W / 2, oy + ph / 2, 36, '#f2f2f7', 'center', 800); ctx.globalAlpha = 1; }
+    if (G.pct < 0.02 && !G.drawing && !frozen && !auto) PP.text(W < 620 ? 'Swipe to move · leave the edge, come back to claim' : 'Swipe or use arrows to move · leave the edge to draw, return to claim', W / 2, H - 14, W < 620 ? 11 : 12, '#a1a1b3', 'center', 600);
     PP.drawFx();
   }
 

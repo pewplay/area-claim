@@ -15,20 +15,31 @@
   const GW = 120, GH = 78, TARGET = 0.75;
   const FREE = 0, OWN = 1, TRAIL = 2;
 
-  let frozen = false, auto = false;
+  let frozen = false, auto = false, relaxed = false;
   let G = null, geo = {};
+
+  // colori che seguono il tema del sito (chiaro / scuro)
+  const THEMES = {
+    dark: { bg: '#0a0a0f', field: '#1c1c27', edge: '#f2f2f7', frame: '#2c2c3a', text: '#f2f2f7', muted: '#a1a1b3', bar: '#252532', pill: '#14141d', tangle: ['#e9b44c', '#ff7a5c', '#2bc2a8'] },
+    light: { bg: '#f7f7fa', field: '#e4e3ec', edge: '#161622', frame: '#cfcedb', text: '#161622', muted: '#5f5f73', bar: '#e2e1e8', pill: '#ffffff', tangle: ['#a8660a', '#d13f24', '#0f7a68'] },
+  };
+  let C = THEMES.dark;
+  function applyTheme() { C = THEMES[(window.PewPlayTheme && PewPlayTheme.get()) === 'light' ? 'light' : 'dark']; }
+  applyTheme();
+  window.addEventListener('pewplay-theme', applyTheme);
 
   function newLevel(lv, keep) {
     const g = new Uint8Array(GW * GH);
     for (let x = 0; x < GW; x++) for (let y = 0; y < GH; y++) if (x === 0 || y === 0 || x === GW - 1 || y === GH - 1) g[y * GW + x] = OWN;
-    const sp = 1 + lv * 0.12;
+    const sp = (relaxed ? 0.8 : 1) + lv * 0.12;
     G = { lv, g, px: GW >> 1, py: GH - 1, dir: null, want: null, trail: [], drawing: false, startCell: null, lives: keep ? keep.lives : 3, score: keep ? keep.score : 0, pct: 0, moveT: 0,
       tangles: Array.from({ length: lv >= 4 ? 2 : 1 }, (_, i) => ({ x: GW * (0.35 + i * 0.3), y: GH * 0.4, vx: rand(-1, 1) * 18 * sp, vy: rand(-1, 1) * 14 * sp, a: rand(0, 7), va: rand(1.5, 3), len: 7, hist: [] })),
-      sparks: [], sparkT: 2.5, maxSparks: Math.min(4, 1 + Math.floor(lv / 2)), dead: 0, msg: `Level ${lv + 1}`, msgT: 1.6, cleared: false, art: lv % ARTS.length, fx: [], over: false };
+      sparks: [], sparkT: 2.5, maxSparks: relaxed ? 0 : Math.min(4, 1 + Math.floor(lv / 2)), dead: 0, msg: `Level ${lv + 1}`, msgT: 1.6, cleared: false, art: lv % ARTS.length, fx: [], over: false };
     G.mask = null; rebuildMask();
   }
   function prep() { newLevel(0); }
   function start() { prep(); store.set('played', store.get('played', 0) + 1); }
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
   const at = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH ? -1 : G.g[y * GW + x]);
   function isEdge(x, y) { if (at(x, y) !== OWN) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) === FREE) return true; return false; }
 
@@ -59,7 +70,8 @@
     G.msg = `${Math.round(G.pct * 100)}% claimed! +${bonus}`; G.msgT = 2.4; sfx.win();
   }
   function die() {
-    G.lives--; G.dead = 1; sfx.noise(0.5, 0.2, 300); sfx.tone(140, 0.4, 'sawtooth', 0.08);
+    if (!relaxed) G.lives--;
+    G.dead = 1; G.tapGoal = null; sfx.noise(0.5, 0.2, 300); sfx.tone(140, 0.4, 'sawtooth', 0.08);
     PP.burst(cellPx(G.px, G.py).x, cellPx(G.px, G.py).y, [P.tomato, P.mustard, P.ink], 30, 260, 3, 0.8, 0);
     if (G.trail.length) { for (const [x, y] of G.trail) G.g[y * GW + x] = FREE; [G.px, G.py] = G.startCell; }
     G.trail = []; G.drawing = false; G.dir = null; G.want = null;
@@ -70,7 +82,8 @@
     const best = store.get('best', 0), rec = G.score > best; if (rec) store.set('best', G.score);
     store.set('maxLv', Math.max(store.get('maxLv', 0), G.lv + 1));
     PP.game.overDelay = 900;
-    PP.result({ title: rec ? 'New high score!' : 'Game over', score: G.score, label: 'points', record: rec && best > 0, best: Math.max(best, G.score), stats: [{ label: 'Level reached', value: G.lv + 1 }, { label: 'Claimed', value: `${Math.round(G.pct * 100)}%` }] });
+    PP.result({ title: rec && best > 0 ? 'New high score' : 'Game over',
+      text: `${fmt(G.score)} points · level ${G.lv + 1}\nBest: ${fmt(Math.max(best, G.score))}` });
   }
 
   // ── AGGIORNAMENTO ───────────────────────────────
@@ -87,6 +100,11 @@
     if (c === FREE) { G.drawing = true; G.startCell = [G.px, G.py]; G.g[ny * GW + nx] = TRAIL; G.trail.push([nx, ny]); G.px = nx; G.py = ny; sfx.tone(300, 0.04, 'square', 0.03); return; }
     if (c === OWN && isEdge(nx, ny)) { G.px = nx; G.py = ny; }
   }
+  // tocco: il giocatore va verso il punto toccato e si ferma lì se è sul bordo
+  function tapReached() {
+    const t = G.tapGoal, d = G.dir; if (!t || !d || G.drawing) return;
+    if ((d === 'R' && G.px >= t.x) || (d === 'L' && G.px <= t.x) || (d === 'D' && G.py >= t.y) || (d === 'U' && G.py <= t.y)) { G.dir = null; G.want = null; G.tapGoal = null; }
+  }
   function lineCells(x0, y0, x1, y1, fn) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) + 1; for (let k = 0; k <= n; k++) { const t = k / n; if (fn(Math.round(lerp(x0, x1, t)), Math.round(lerp(y0, y1, t)))) return true; } return false; }
   function update(dt) {
     if (!G) return;
@@ -97,7 +115,7 @@
     if (auto) autopilot();
     // giocatore: celle al secondo
     G.moveT += dt * (G.drawing ? 34 : 46);
-    while (G.moveT >= 1) { G.moveT -= 1; if (G.want) G.dir = G.want; stepPlayer(); if (G.cleared || G.dead) break; }
+    while (G.moveT >= 1) { G.moveT -= 1; if (G.want) G.dir = G.want; stepPlayer(); tapReached(); if (G.cleared || G.dead) break; }
     // groviglio
     for (const q of G.tangles) {
       q.a += q.va * dt; if (Math.random() < dt * 0.6) { q.vx += rand(-8, 8); q.vy += rand(-8, 8); q.len = clamp(q.len + rand(-2, 2), 4, 12); }
@@ -199,15 +217,14 @@
   function draw(ctx, W, H) {
     if (!G) prep();
     layout();
-    ctx.fillStyle = '#0a0a0f'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const { ox, oy, pw, ph, cs, rot } = geo;
-    // campo libero: blu ardesia a tratteggio diagonale, cornice con ombra da stampa
-    ctx.fillStyle = P.navy; ctx.fillRect(ox, oy, pw, ph);
-    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, pw, ph); ctx.clip(); ctx.strokeStyle = 'rgba(247,241,227,.06)'; ctx.lineWidth = 2; for (let d = -ph; d < pw; d += 10) { ctx.beginPath(); ctx.moveTo(ox + d, oy + ph); ctx.lineTo(ox + d + ph, oy); ctx.stroke(); } ctx.restore();
+    // campo libero: colore pieno
+    ctx.fillStyle = C.field; ctx.fillRect(ox, oy, pw, ph);
     // area conquistata: maschera in scala 1:1 con la griglia, sopra il quadro
     if (!G.maskCanvas || G.maskDirty) {
       const m = G.maskCanvas || (G.maskCanvas = makeCanvas(GW, GH)), mc = m.getContext('2d'), img = mc.createImageData(GW, GH);
-      for (let i = 0; i < GW * GH; i++) if (G.g[i] === OWN) img.data[i * 4 + 3] = 255;
+      for (let i = 0; i < GW * GH; i++) { const x = i % GW, y = (i / GW) | 0; if (G.g[i] === OWN && x > 0 && y > 0 && x < GW - 1 && y < GH - 1) img.data[i * 4 + 3] = 255; }
       mc.putImageData(img, 0, 0); G.maskDirty = false;
     }
     const art = sprite(`acart${G.art}`, 600, 390, ARTS[G.art]);
@@ -221,42 +238,70 @@
     tc.globalCompositeOperation = 'source-over';
     ctx.drawImage(tmp, ox, oy, pw, ph);
     if (G.fillFlash > 0) { ctx.globalAlpha = G.fillFlash * 1.5; ctx.fillStyle = P.paper; ctx.fillRect(ox, oy, pw, ph); ctx.globalAlpha = 1; }
-    // bordo conquistato: filo crema
-    ctx.fillStyle = P.paper;
-    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (G.g[y * GW + x] === OWN && isEdge(x, y)) { const p = cellPx(x, y); ctx.fillRect(p.x - cs / 2 - 0.3, p.y - cs / 2 - 0.3, cs + 0.6, cs + 0.6); }
+    // bordo conquistato: filo sottile del colore del testo
+    ctx.fillStyle = C.edge;
+    const lw = Math.max(2, Math.min(3, cs * 0.45)), hw = lw / 2;
+    ctx.beginPath();
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (G.g[y * GW + x] === OWN && isEdge(x, y)) {
+      const p = cellPx(x, y); ctx.rect(p.x - hw, p.y - hw, lw, lw);
+      for (const [nx, ny] of [[x + 1, y], [x, y + 1]]) if (at(nx, ny) === OWN && isEdge(nx, ny)) { const q = cellPx(nx, ny); ctx.rect(Math.min(p.x, q.x) - hw, Math.min(p.y, q.y) - hw, Math.abs(q.x - p.x) + lw, Math.abs(q.y - p.y) + lw); }
+    }
+    ctx.fill('nonzero');
     // scia
     ctx.fillStyle = P.tomato; for (const [x, y] of G.trail) { const p = cellPx(x, y); ctx.fillRect(p.x - cs * 0.6, p.y - cs * 0.6, cs * 1.2, cs * 1.2); }
     // groviglio: linee colorate con scia
     for (const q of G.tangles) q.hist.forEach((h, k) => {
-      const a = cellPx(h[0], h[1]), b = cellPx(h[2], h[3]); ctx.strokeStyle = [P.mustard, P.tomato, P.teal][(k + Math.floor(PP.time * 6)) % 3]; ctx.globalAlpha = 1 - k / 10; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1;
+      if (k > 4) return;
+      const a = cellPx(h[0], h[1]), b = cellPx(h[2], h[3]); ctx.strokeStyle = C.tangle[(k + Math.floor(PP.time * 6)) % 3]; ctx.globalAlpha = 1 - k / 5; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1;
     });
     // scintille
     for (const s of G.sparks) { const p = cellPx(s.x, s.y); ctx.fillStyle = P.mustard; ctx.beginPath(); ctx.arc(p.x, p.y, cs * 1.4, 0, 7); ctx.fill(); ctx.strokeStyle = P.mustard; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (let k = 0; k < 4; k++) { const a = PP.time * 12 + k * 1.57; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * cs * 2.4, p.y + Math.sin(a) * cs * 2.4); ctx.stroke(); } }
     // giocatore: diamante
     if (!G.dead || Math.floor(G.dead * 12) % 2) { const p = cellPx(G.px, G.py), r = Math.max(5, cs * 2.2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = G.drawing ? P.tomato : P.teal; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.fillStyle = P.paper; ctx.fillRect(-r / 5, -r / 5, r / 2.5, r / 2.5); ctx.restore(); }
-    ctx.strokeStyle = '#252532'; ctx.lineWidth = 2; ctx.strokeRect(ox - 2, oy - 2, pw + 4, ph + 4);
     // HUD
-    PP.text(`${G.score}`, 14, 26, 22, '#f2f2f7', 'left', 800); PP.text(`Level ${G.lv + 1}`, 14, 46, 11, '#a1a1b3', 'left', 700);
+    PP.text(fmt(G.score), 14, 26, 22, C.text, 'left', 800); PP.text(`Level ${G.lv + 1}${relaxed ? ' · Relaxed' : ''}`, 14, 46, 12, C.muted, 'left', 700);
     const bw = Math.min(220, W - 230), bx = W / 2 - bw / 2;
-    if (bw > 60) { ctx.fillStyle = '#1c1c27'; PP.rr(bx, 23, bw, 10, 5); ctx.fill(); ctx.fillStyle = '#7c5cfc'; PP.rr(bx, 23, Math.max(10, bw * clamp(G.pct / TARGET, 0, 1)), 10, 5); ctx.fill(); PP.text(`${Math.round(G.pct * 100)}% of 75%`, W / 2, 48, 11, '#a1a1b3', 'center', 700); }
-    for (let i = 0; i < G.lives; i++) { ctx.save(); ctx.translate(W < 560 ? 20 + i * 18 : W - 130 - i * 18, W < 560 ? 64 : 30); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.teal; ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
-    if (G.msgT > 0) { ctx.globalAlpha = clamp(G.msgT, 0, 1); PP.text(G.msg, W / 2, oy + ph / 2 + 2, 36, 'rgba(0,0,0,.5)', 'center', 800); PP.text(G.msg, W / 2, oy + ph / 2, 36, '#f2f2f7', 'center', 800); ctx.globalAlpha = 1; }
-    if (G.pct < 0.02 && !G.drawing && !frozen && !auto) PP.text(W < 620 ? 'Swipe to move · leave the edge, come back to claim' : 'Swipe or use arrows to move · leave the edge to draw, return to claim', W / 2, H - 14, W < 620 ? 11 : 12, '#a1a1b3', 'center', 600);
+    if (bw > 60) { ctx.fillStyle = C.bar; PP.rr(bx, 23, bw, 10, 5); ctx.fill(); ctx.fillStyle = '#6a4af0'; PP.rr(bx, 23, Math.max(10, bw * clamp(G.pct / TARGET, 0, 1)), 10, 5); ctx.fill(); PP.text(`${Math.round(G.pct * 100)}% of 75%`, W / 2, 48, 12, C.muted, 'center', 700); }
+    else PP.text(`${Math.round(G.pct * 100)}% / 75%`, W - 118, 26, 13, C.text, 'right', 800);
+    if (!relaxed) for (let i = 0; i < G.lives; i++) { ctx.save(); ctx.translate(W < 560 ? 112 + i * 18 : W - 130 - i * 18, W < 560 ? 44 : 30); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.teal; ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
+    if (G.msgT > 0) {
+      ctx.globalAlpha = clamp(G.msgT, 0, 1);
+      const fs = W < 500 ? 22 : 28; ctx.font = `800 ${fs}px ${PP.FONT}`; const tw = ctx.measureText(G.msg).width + 36;
+      ctx.fillStyle = C.pill; PP.rr(W / 2 - tw / 2, oy + ph / 2 - fs, tw, fs * 2, 14); ctx.fill(); ctx.strokeStyle = C.frame; ctx.lineWidth = 1; ctx.stroke();
+      PP.text(G.msg, W / 2, oy + ph / 2 + 1, fs, C.text, 'center', 800); ctx.globalAlpha = 1;
+    }
+    if (G.pct < 0.02 && !G.drawing && !frozen && !auto) PP.text(W < 620 ? 'Swipe or tap to move · leave the edge, come back to claim' : 'Swipe, tap or use the arrows · leave the edge to draw, return to claim', W / 2, H - 14, W < 620 ? 11.5 : 13, C.muted, 'center', 600);
     PP.drawFx();
   }
 
   // ── INPUT ───────────────────────────────────────
-  function mapDir(d) { if (!geo.rot) return d; return { L: 'U', R: 'D', U: 'R', D: 'L' }[d]; }
+  function mapDir(d) { if (!geo.rot) return d; return { L: 'D', R: 'U', U: 'L', D: 'R' }[d]; }
   let sw = null;
-  function pointerDown(p) { if (!G || auto) return; sw = { x: p.x, y: p.y }; }
+  function pointerDown(p) { if (!G || auto) return; sw = { x: p.x, y: p.y, moved: false }; }
   function pointerMove(p) {
     if (!sw) return;
     const dx = p.x - sw.x, dy = p.y - sw.y;
-    if (Math.hypot(dx, dy) > 16) { G.want = mapDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); sw = { x: p.x, y: p.y }; }
+    if (Math.hypot(dx, dy) > 16) { G.tapGoal = null; G.want = mapDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); sw = { x: p.x, y: p.y, moved: true }; }
   }
-  function pointerUp() { sw = null; if (G && !G.drawing) { G.want = null; G.dir = null; } }
+  function screenToCell(sx, sy) {
+    const u = (sx - geo.ox) / geo.cs - 0.5, v = (sy - geo.oy) / geo.cs - 0.5;
+    const c = geo.rot ? { x: Math.round(v), y: Math.round(GH - 1 - u) } : { x: Math.round(u), y: Math.round(v) };
+    return { x: clamp(c.x, 0, GW - 1), y: clamp(c.y, 0, GH - 1) };
+  }
+  function pointerUp(p) {
+    const s = sw; sw = null; if (!G || auto || !s) return;
+    if (!s.moved) {
+      // tocco: direzione verso il punto toccato (asse più lungo), fermata sul punto se si è sul bordo
+      const me = cellPx(G.px, G.py), dx = p.x - me.x, dy = p.y - me.y;
+      if (Math.hypot(dx, dy) < geo.cs * 2) { G.tapGoal = null; if (!G.drawing) { G.want = null; G.dir = null; } return; }
+      G.want = mapDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+      G.tapGoal = screenToCell(p.x, p.y);
+      return;
+    }
+    if (!G.drawing) { G.want = null; G.dir = null; }
+  }
   const KM = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', KeyA: 'L', KeyD: 'R', KeyW: 'U', KeyS: 'D' };
-  function keyDown(code) { if (G && KM[code] && !auto) G.want = mapDir(KM[code]); }
+  function keyDown(code) { if (G && KM[code] && !auto) { G.tapGoal = null; G.want = mapDir(KM[code]); } }
   function keyUp(code) { if (G && KM[code] && G.want === mapDir(KM[code]) && !G.drawing) { G.want = null; G.dir = null; } }
 
   function demo(n) {
@@ -274,24 +319,12 @@
     for (let k = 0; k < 30; k++) for (const q of G.tangles) { q.a += 0.2; q.hist.unshift([q.x - Math.cos(q.a) * 8 + k * 0.1, q.y - Math.sin(q.a) * 5, q.x + Math.cos(q.a) * 8, q.y + Math.sin(q.a) * 5]); if (q.hist.length > 9) q.hist.pop(); }
     frozen = true;
   }
-  function icon(c, S) {
-    c.fillStyle = P.navy; c.fillRect(0, 0, S, S);
-    c.save(); c.beginPath(); c.rect(0, S * 0.5, S * 0.55, S * 0.5); c.rect(S * 0.55, S * 0.75, S * 0.45, S * 0.25); c.clip(); ARTS[0](c, S, S); c.restore();
-    c.fillStyle = P.paper; c.fillRect(0, S * 0.5 - 2, S * 0.55, 4); c.fillRect(S * 0.55 - 2, S * 0.5, 4, S * 0.25); c.fillRect(S * 0.55, S * 0.75 - 2, S * 0.45, 4);
-    c.lineCap = 'round';
-    for (let k = 0; k < 6; k++) { c.strokeStyle = [P.mustard, P.tomato, P.teal][k % 3]; c.globalAlpha = 1 - k / 7; c.lineWidth = S * 0.025; c.beginPath(); c.moveTo(S * (0.55 + k * 0.02), S * (0.15 + k * 0.03)); c.lineTo(S * (0.85 - k * 0.02), S * (0.4 - k * 0.02)); c.stroke(); }
-    c.globalAlpha = 1;
-    c.fillStyle = P.tomato; c.fillRect(S * 0.3, S * 0.25, S * 0.025, S * 0.25); c.fillRect(S * 0.3, S * 0.25, S * 0.15, S * 0.025);
-  }
-
   PP.run({
     id: GAME_ID,
     title: 'Area Claim',
-    intro: 'Leave the safe edge, draw a line through open space and get back to claim the area.\nThe tangle cuts your line, and sparks chase you along the borders.',
-    stats: () => [{ label: 'Best', value: store.get('best', 0), hi: true }, { label: 'Top level', value: store.get('maxLv', 0) }],
-    playLabel: 'Start',
-    pauseText: () => `Level ${G.lv + 1} · ${Math.round(G.pct * 100)}%`,
-    start() { auto = false; frozen = false; start(); },
-    update, draw, pointerDown, pointerMove, pointerUp, keyDown, keyUp, demo, icon,
+    recordText: () => { const b = store.get('best', 0); return b ? `Classic best: ${fmt(b)} points · top level ${store.get('maxLv', 1)}` : ''; },
+    pauseText: () => `${fmt(G.score)} points · level ${G.lv + 1} · ${Math.round(G.pct * 100)}% claimed`,
+    start(mode) { auto = false; frozen = false; relaxed = mode === 'relaxed'; start(); },
+    update, draw, pointerDown, pointerMove, pointerUp, keyDown, keyUp, demo,
   });
 })();

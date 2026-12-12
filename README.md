@@ -2,17 +2,17 @@
 
 ▶ **[Play Area Claim on PewPlay](https://www.pewplay.com/area-claim/)** — free, in your browser, no download.
 
-Cut lines across the field to claim territory and uncover a hidden poster, while dodging the tangle and the sparks. Free arcade game in your browser.
+Cut lines across the field to claim 75% of it and reveal a hidden picture, while dodging the tangle and the sparks. Free arcade game, Classic or Relaxed.
 
 ## How to play
 
-Swipe or use the arrow keys to move along the edge. Move into the open field to draw a line, and return to the edge to claim the enclosed area. Do not let the tangle touch your line or the sparks catch you. Claim 75% to finish the level.
+Move along the edge with the arrow keys, a swipe or a tap. Move into the open field to draw a line and return to an edge to claim the side without the tangle. Do not let the tangle touch your line, and in Classic avoid the sparks on the border. Claim 75% to clear the level.
 
 | Input | Action |
 |---|---|
+| Arrow keys / WASD | Move (release to stop on the edge) |
 | Swipe / drag | Change direction |
-| Arrow keys / WASD | Move |
-| Release | Stop on the edge |
+| Tap | Move towards the tapped point |
 | Esc / P | Pause |
 
 ## Run it locally

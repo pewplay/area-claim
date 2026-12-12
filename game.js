@@ -970,12 +970,13 @@
       pcol = ms <= 100 ? C.pingG : ms <= 200 ? C.pingY : C.pingR;
     }
     ctx.font = `700 12px ${PP.FONT}`;
-    const fits = () => ctx.measureText(line2).width + (ptxt ? 14 + ctx.measureText(ptxt).width : 0) <= room + 100;
+    const fits = () => ctx.measureText(line2).width + (ptxt ? 14 + ctx.measureText(ptxt).width : 0) <= room + 4;
     if (!fits()) line2 = `Round ${D.round} · ${tl} · rounds ${wins}`;
     if (!fits()) line2 = `Round ${D.round} · ${tl}`;
     if (!fits() && ptxt) ptxt = `${Math.round(net.rtt)} ms`;
+    const w2 = ctx.measureText(line2).width;
     PP.text(line2, hx, hy + 56, 12, C.muted, 'left', 700);
-    if (ptxt) PP.text(ptxt, hx + ctx.measureText(line2).width + 14, hy + 56, 12, pcol, 'left', 700);
+    if (ptxt) PP.text(ptxt, hx + w2 + 14, hy + 56, 12, pcol, 'left', 700);
   }
   function reasonText(loser, why) {
     const you = !(play === 'duo') && isMine(loser), n = pname(loser);

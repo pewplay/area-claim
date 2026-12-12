@@ -1,21 +1,25 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Area Claim",
-  "description": "Cut lines across the field to claim 75% of it and reveal a hidden picture, while dodging the tangle and the sparks. Free arcade game, Classic or Relaxed.",
-  "about": "Area Claim is a territory-cutting arcade game in the spirit of the old line-drawing classics. You steer a small diamond along the edge of an open field. Step off the edge and you draw a line across open space; get back to any safe edge and the area you have cut off is yours, uncovering a piece of a flat-colour picture hidden underneath.\n\nA tangle of short coloured lines bounces around the open space. If it touches the line you are drawing, you lose a life, and in Classic mode sparks also run along the borders, so you cannot sit still for long. The part of the field where the tangle bounces always stays open, so plan your cuts to trap it in a shrinking space.\n\nClaim 75 percent of the field to clear the level and move on to the next picture: a sunset over the hills, a sailing boat, snowy peaks under the moon and a city at night. Classic gives you three lives for the whole game and saves your best score; Relaxed has no sparks and no lives to lose, so you can just cut, claim and enjoy the pictures. The game follows the light or dark theme of the site and plays with keyboard, mouse or touch.",
-  "howToPlay": "Move along the edge with the arrow keys, a swipe or a tap. Move into the open field to draw a line and return to an edge to claim the side without the tangle. Do not let the tangle touch your line, and in Classic avoid the sparks on the border. Claim 75% to clear the level.",
+  "description": "Cut lines across the field to claim land: reveal hidden pictures alone, or duel the computer, a friend on the same screen or a rival online. Free arcade game.",
+  "about": "Area Claim is a territory-cutting arcade game in the spirit of the old line-drawing classics. Leave the safe edge or your own land, draw a line across open space and get back home: the area you have closed off is yours.\n\nIn Solo you steer a small diamond along the edge of an open field. A tangle of short coloured lines bounces around the open space; if it touches the line you are drawing, you lose a life, and in Classic mode sparks also run along the borders. The part of the field where the tangle bounces always stays open, so plan your cuts to trap it in a shrinking space. Claim 75 percent of the field to clear the level and uncover a flat-colour picture: a sunset over the hills, a sailing boat, snowy peaks under the moon and a city at night. Classic gives you three lives and saves your best score; Relaxed has no sparks and no lives to lose.\n\nThe duel puts two players on the same grid, each with a small home area and a colour. Go out, draw a loop and come back to add it to your land, even taking land from your rival. While you are outside, your line is your weak spot: if your rival crosses it, you are out of the round. Leaving the field or crossing your own line also loses the round. When the 90 second clock runs out, whoever holds more land wins. Matches are best of three rounds. Play the computer at three levels, a friend on the same device with two sets of keys or two on-screen pads, or a rival online with a match code or a quick match. The game follows the light or dark theme of the site and plays with keyboard, mouse or touch.",
+  "howToPlay": "Steer with the arrow keys, W A S D or the on-screen pad on a phone. Solo: move along the edge, cut into the open field and return to an edge to claim the side without the tangle; claim 75% to clear the level. Duel: you always keep moving; leave your land, draw a loop and come back to claim it. Cut your rival's line while they are outside to win the round, and never leave the field or cross your own line. When time runs out, more land wins; first to two rounds wins the match.",
   "controls": [
     {
       "input": "Arrow keys / WASD",
-      "action": "Move (release to stop on the edge)"
+      "action": "Move or turn (in Solo, release to stop on the edge)"
     },
     {
-      "input": "Swipe / drag",
-      "action": "Change direction"
+      "input": "W A S D and arrow keys",
+      "action": "Player 1 and Player 2 in a 2-player game on one keyboard"
     },
     {
-      "input": "Tap",
-      "action": "Move towards the tapped point"
+      "input": "On-screen pad",
+      "action": "Move or turn on phones and tablets (in 2 players each player has their own pad)"
+    },
+    {
+      "input": "Swipe or tap",
+      "action": "Change direction (in 2 players, on your half of the screen)"
     },
     {
       "input": "Esc / P",
@@ -23,11 +27,11 @@
     }
   ],
   "tips": [
-    "Small, quick cuts are safer than long ones.",
-    "Cut off big areas when the tangle is far away.",
-    "Your line is only in danger while you are drawing it.",
-    "Watch where the sparks are before you stop on the edge.",
-    "Every percent above 75% adds bonus points."
+    "Small, quick loops are safer than long ones.",
+    "In Solo, cut off big areas when the tangle is far away.",
+    "Your line is only in danger while you are outside your land.",
+    "In a duel, head home as soon as your rival turns towards your line.",
+    "Closing a loop around your rival's land takes it from them."
   ],
   "faq": [
     {
@@ -35,7 +39,7 @@
       "answer": "Yes. Area Claim is free and runs in your browser, with no download or account."
     },
     {
-      "question": "Which side of my line gets claimed?",
+      "question": "Which side of my line gets claimed in Solo?",
       "answer": "The side without the tangle. The area where the tangle is bouncing always stays open."
     },
     {
@@ -43,8 +47,20 @@
       "answer": "Classic has three lives for the whole game, sparks on the border and a saved best score. Relaxed has no sparks and no lives to lose, so you can play at your own pace."
     },
     {
+      "question": "How do I win a duel?",
+      "answer": "Cut your rival's line while they are outside their land, or hold more land when the 90 second clock runs out. Leaving the field or crossing your own line loses the round. The first to win two rounds wins the match."
+    },
+    {
+      "question": "Can I play Area Claim online?",
+      "answer": "Yes. Choose Online, then create a match and share the code with a friend, join with a code, or use Quick match to meet another player. There is no chat."
+    },
+    {
+      "question": "Can two people play on the same device?",
+      "answer": "Yes. In 2 players, Player 1 uses W A S D and Player 2 the arrow keys. On a phone or tablet each player gets an on-screen pad, Player 1 on the left and Player 2 on the right."
+    },
+    {
       "question": "Can I play on my phone?",
-      "answer": "Yes. Swipe to change direction or tap where you want to go. On a tall screen the field turns to fill it."
+      "answer": "Yes. Use the on-screen pad, or swipe and tap. The field turns to fill a tall screen."
     }
   ],
   "category": "Arcade",
@@ -54,10 +70,12 @@
     "lines",
     "puzzle",
     "retro",
-    "relaxing"
+    "relaxing",
+    "multiplayer",
+    "two-player"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
   "cover": "cover.png",
   "screenshots": [

@@ -1,7 +1,7 @@
 // ================================================================
 //  AREA CLAIM — PewPlay
 //  @bg #0a0a0f
-//  @accent #7c5cfc
+//  @accent #1f9e89
 //  Da soli (Classic / Relaxed): ritaglia il campo come nel classico
 //  arcade. Parti dal bordo, traccia una linea nell'area libera e
 //  chiudila tornando al bordo: la parte senza il groviglio diventa
@@ -57,8 +57,9 @@
   //  riservato: si prova ogni disposizione, anche col campo ruotato, e si tiene
   //  quella che dà le celle più grandi.
   // ════════════════════════════════════════════════
-  const TOP = 72;                      // barra in alto: punteggio a sinistra, pausa e audio a destra
-  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14, HEAD_X = 24, FR = 6;
+  // spazio in alto per i pannelli HUD (in verticale il punteggio sta in seconda fila)
+  const topR = () => (PP.W <= 640 ? 144 : PP.H <= 520 ? 90 : 104);
+  const EDGE = 22, CTRL_SIDE = 28, CTRL_BOTTOM = 40, GAP = 14, FR = 6;
   let SAFE = { t: 0, r: 0, b: 0, l: 0 };
   function readSafe() {
     const d = document.createElement('div');
@@ -73,7 +74,7 @@
     if (!touchUI || PP.state === 'menu') return 0;
     return play === 'duo' ? 2 : 1;
   }
-  function padR() { return clamp(Math.round(Math.min(PP.W, PP.H) * 0.17), 50, 76); }
+  function padR() { return clamp(Math.round(Math.min(PP.W, PP.H) * 0.12), 40, 54); }   // piccola e poco invasiva
   const dims = () => (play === 'solo' ? [GW, GH] : [DW, DH]);
   let padPlan = null, planKey = '';
   function plan() {
@@ -83,7 +84,7 @@
     planKey = key;
     readSafe();
     const W = PP.W, H = PP.H, r = padR(), me = myIdx(), S = SAFE;
-    const full = { x: S.l + EDGE, y: TOP + S.t, w: W - S.l - S.r - EDGE * 2, h: H - TOP - S.t - S.b - EDGE };
+    const full = { x: S.l + EDGE, y: topR() + S.t, w: W - S.l - S.r - EDGE * 2, h: H - topR() - S.t - S.b - 18 };
     const cands = [];
     if (!n) cands.push({ area: full, pads: [] });
     else {
@@ -91,7 +92,7 @@
       const left = rr => S.l + CTRL_SIDE + rr, right = rr => W - S.r - CTRL_SIDE - rr;
       const bottom = rr => H - S.b - CTRL_BOTTOM - rr;
       const above = (y, rr) => ({ ...full, h: y - rr - lab - GAP - full.y });
-      const low = y => Math.max(TOP + S.t + r + lab + 8, y); // in orizzontale le croci stanno in basso, sotto i pollici
+      const low = y => Math.max(topR() + S.t + r + lab + 8, y); // in orizzontale le croci stanno in basso, sotto i pollici
       if (n === 1) {
         cands.push({ area: above(bottom(r), r), pads: [{ who: me, x: W / 2, y: bottom(r), r }] });
         const ax = right(r) - r - GAP;
@@ -137,9 +138,20 @@
     return { x: clamp(c.x, 0, GW - 1), y: clamp(c.y, 0, GH - 1) };
   }
   function drawFrame(ctx) {
-    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, PP.W, PP.H);
-    PP.rr(geo.ox - FR, geo.oy - FR, geo.pw + FR * 2, geo.ph + FR * 2, 12); ctx.fillStyle = C.frame; ctx.fill();
+    const bg = ctx.createLinearGradient(0, 0, 0, PP.H);
+    bg.addColorStop(0, C.bg); bg.addColorStop(1, C.frame);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, PP.W, PP.H);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    PP.rr(geo.ox - FR, geo.oy - FR, geo.pw + FR * 2, geo.ph + FR * 2, 10); ctx.fillStyle = C.frame; ctx.fill();
+    ctx.restore();
     ctx.fillStyle = C.field; ctx.fillRect(geo.ox, geo.oy, geo.pw, geo.ph);
+    // griglia leggera sul campo libero, ogni 10 celle
+    const [gw0, gh0] = dims(), step = geo.cs * 10;
+    ctx.strokeStyle = C.frame; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = geo.ox + step; x < geo.ox + geo.pw - 1; x += step) { ctx.moveTo(Math.round(x) + 0.5, geo.oy); ctx.lineTo(Math.round(x) + 0.5, geo.oy + geo.ph); }
+    for (let y = geo.oy + step; y < geo.oy + geo.ph - 1; y += step) { ctx.moveTo(geo.ox, Math.round(y) + 0.5); ctx.lineTo(geo.ox + geo.pw, Math.round(y) + 0.5); }
+    ctx.stroke(); ctx.globalAlpha = 1;
   }
 
   // ════════════════════════════════════════════════
@@ -343,21 +355,12 @@
     for (const s of G.sparks) { const p = cellPx(s.x, s.y); ctx.fillStyle = P.mustard; ctx.beginPath(); ctx.arc(p.x, p.y, cs * 1.4, 0, 7); ctx.fill(); ctx.strokeStyle = P.mustard; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (let k = 0; k < 4; k++) { const a = PP.time * 12 + k * 1.57; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * cs * 2.4, p.y + Math.sin(a) * cs * 2.4); ctx.stroke(); } }
     if (!G.dead || Math.floor(G.dead * 12) % 2) { const p = cellPx(G.px, G.py), r = Math.max(7, cs * 2.2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = G.drawing ? P.tomato : P.teal; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.fillStyle = P.paper; ctx.fillRect(-r / 5, -r / 5, r / 2.5, r / 2.5); ctx.restore(); }
     PP.drawFx();
-    // HUD: barra in alto lontana dagli angoli arrotondati
-    const hx = SAFE.l + HEAD_X, hy = SAFE.t + 6, room = W - SAFE.r - 128 - hx;
-    PP.text(fmt(G.score), hx, hy + 30, 22, C.text, 'left', 800);
-    if (!relaxed) { ctx.font = `800 22px ${PP.FONT}`; const lx = hx + ctx.measureText(fmt(G.score)).width + 18; for (let i = 0; i < G.lives; i++) { ctx.save(); ctx.translate(lx + i * 18, hy + 30); ctx.rotate(Math.PI / 4); ctx.fillStyle = P.teal; ctx.fillRect(-5, -5, 10, 10); ctx.restore(); } }
-    let l2 = `Level ${G.lv + 1}${relaxed ? ' · Relaxed' : ''} · ${Math.round(G.pct * 100)}% of 75%`;
-    ctx.font = `700 12px ${PP.FONT}`;
-    if (ctx.measureText(l2).width > room) l2 = `Level ${G.lv + 1} · ${Math.round(G.pct * 100)}%/75%`;
-    PP.text(l2, hx, hy + 54, 12, C.muted, 'left', 700);
-    const tw = ctx.measureText(l2).width, bw = Math.min(150, room - tw - 12);
-    if (bw >= 40) { const bx = hx + tw + 12; ctx.fillStyle = C.bar; PP.rr(bx, hy + 50, bw, 8, 4); ctx.fill(); ctx.fillStyle = '#6a4af0'; PP.rr(bx, hy + 50, Math.max(8, bw * clamp(G.pct / TARGET, 0, 1)), 8, 4); ctx.fill(); }
+    syncHud();
     if (G.msgT > 0) {
       ctx.globalAlpha = clamp(G.msgT, 0, 1);
       const fs = W < 500 ? 20 : 26; ctx.font = `800 ${fs}px ${PP.FONT}`; const mw = Math.min(pw - 16, ctx.measureText(G.msg).width + 36);
       const cx = ox + pw / 2, cy = oy + ph / 2;
-      ctx.fillStyle = C.pill; PP.rr(cx - mw / 2, cy - fs, mw, fs * 2, 14); ctx.fill(); ctx.strokeStyle = C.frame; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = C.pill; PP.rr(cx - mw / 2, cy - fs, mw, fs * 2, 8); ctx.fill(); ctx.strokeStyle = C.frame; ctx.lineWidth = 1; ctx.stroke();
       PP.text(G.msg, cx, cy + 1, fs, C.text, 'center', 800); ctx.globalAlpha = 1;
     }
   }
@@ -936,47 +939,64 @@
       if (D.cd > 0 || (D.k < 12 && !D.end)) chip(ctx, play === 'duo' ? `P${i + 1}` : pname(i), hp.x, hp.y - Math.max(16, cs * 1.8), C.line[colorOf(i)]);
     }
     PP.drawFx();
-    drawDuelHud(ctx);
+    syncHud();
     drawBanner(ctx);
   }
   function chip(ctx, label, x, y, color) {
     ctx.font = `800 12px ${PP.FONT}`;
     const w = ctx.measureText(label).width + 16;
-    PP.rr(x - w / 2, y - 11, w, 22, 11); ctx.fillStyle = C.chip; ctx.fill();
+    PP.rr(x - w / 2, y - 11, w, 22, 6); ctx.fillStyle = C.chip; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
     PP.text(label, x, y + 1, 12, C.text, 'center', 800);
   }
-  function drawDuelHud(ctx) {
-    const hx = SAFE.l + HEAD_X, hy = SAFE.t + 6, room = PP.W - SAFE.r - 128 - hx;
-    const short = play === 'duo' && room < 250;
-    const labs = ord().map(i => `${short ? 'P' + (i + 1) : pname(i)}: ${pct(i).toFixed(0)}%`);
-    let fs = 16;
-    ctx.font = `800 ${fs}px ${PP.FONT}`;
-    if (labs.reduce((s, l) => s + ctx.measureText(l).width + 36, 0) > room + 60) fs = 14;
-    let x = hx;
-    ord().forEach((i, k) => {
-      PP.circle(x + 6, hy + 30, 6, C.line[colorOf(i)]);
-      PP.text(labs[k], x + 18, hy + 31, fs, C.text, 'left', 800);
-      ctx.font = `800 ${fs}px ${PP.FONT}`;
-      x += 18 + ctx.measureText(labs[k]).width + 16;
-    });
-    const secs = Math.ceil(D.left), tl = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-    const wins = ord().map(i => D.wins[i]).join('–');
-    let line2 = `Round ${D.round} · ${tl} · rounds ${wins} · best of 3`;
-    let ptxt = '', pcol = C.muted;
-    if (play === 'online' && net && net.rtt) {
+  // HUD in pagina (come Beach Volley): modalità in alto a sinistra, punteggio
+  // grande in alto al centro, ping mini in basso a sinistra solo online.
+  const hudMode = document.getElementById('hud-mode'), hudName = document.getElementById('hud-mode-name'),
+        hudSub = document.getElementById('hud-mode-sub'), sb = document.getElementById('scoreboard'),
+        sbNL = document.getElementById('sb-name-l'), sbSL = document.getElementById('sb-score-l'),
+        sbNR = document.getElementById('sb-name-r'), sbSR = document.getElementById('sb-score-r'),
+        sbBig = document.getElementById('sb-mid-big'), sbSmall = document.getElementById('sb-mid-small'),
+        claimFill = document.getElementById('claim-fill'),
+        pingEl = document.getElementById('ping'), pingMs = document.getElementById('ping-ms');
+  let hudCache = '';
+  function syncHud() {
+    const show = PP.state !== 'menu' && ((play === 'solo' && G) || (play !== 'solo' && D));
+    hudMode.classList.toggle('hidden', !show);
+    sb.classList.toggle('hidden', !show);
+    const online = show && play === 'online' && net && net.rtt;
+    pingEl.classList.toggle('hidden', !online);
+    if (online) {
       const ms = Math.round(net.rtt);
-      ptxt = `Ping ${ms} ms${net.direct ? ' · direct' : ''}`;
-      pcol = ms <= 100 ? C.pingG : ms <= 200 ? C.pingY : C.pingR;
+      pingMs.textContent = ms + ' ms' + (net.direct ? ' · direct' : '');
+      pingEl.className = ms <= 100 ? '' : ms <= 200 ? 'warn' : 'bad';
     }
-    ctx.font = `700 12px ${PP.FONT}`;
-    const fits = () => ctx.measureText(line2).width + (ptxt ? 14 + ctx.measureText(ptxt).width : 0) <= room + 4;
-    if (!fits()) line2 = `Round ${D.round} · ${tl} · rounds ${wins}`;
-    if (!fits()) line2 = `Round ${D.round} · ${tl}`;
-    if (!fits() && ptxt) ptxt = `${Math.round(net.rtt)} ms`;
-    const w2 = ctx.measureText(line2).width;
-    PP.text(line2, hx, hy + 56, 12, C.muted, 'left', 700);
-    if (ptxt) PP.text(ptxt, hx + w2 + 14, hy + 56, 12, pcol, 'left', 700);
+    if (!show) return;
+    let key;
+    if (play === 'solo') {
+      key = ['solo', relaxed, G.lv, G.score, G.lives, Math.round(G.pct * 1000)].join('|');
+      if (key === hudCache) return; hudCache = key;
+      hudName.textContent = relaxed ? 'Solo · Relaxed' : 'Solo · Classic';
+      hudSub.innerHTML = relaxed ? 'No lives to lose · no sparks'
+        : `<span class="lives">${'◆'.repeat(Math.max(0, G.lives))}</span> ${G.lives} ${G.lives === 1 ? 'life' : 'lives'}`;
+      sbNL.textContent = 'Score'; sbSL.textContent = fmt(G.score);
+      sbNR.textContent = 'Claimed'; sbSR.textContent = Math.round(G.pct * 100) + '%';
+      sbBig.textContent = `Level ${G.lv + 1}`; sbSmall.textContent = 'Claim 75%';
+      claimFill.style.width = Math.round(clamp(G.pct / TARGET, 0, 1) * 100) + '%';
+      claimFill.style.background = '#1f9e89';
+    } else {
+      const secs = Math.ceil(D.left), tl = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+      const [i0, i1] = ord();
+      key = [play, level, D.round, D.wins.join('-'), tl, pct(i0).toFixed(0), pct(i1).toFixed(0), pname(i0), pname(i1)].join('|');
+      if (key === hudCache) return; hudCache = key;
+      hudName.textContent = play === 'cpu' ? `vs Computer · ${LEVELS[level]}` : play === 'duo' ? '2 players' : 'Online duel';
+      hudSub.textContent = `Round ${D.round} · rounds ${D.wins[i0]}–${D.wins[i1]} · first to 2`;
+      sbNL.textContent = pname(i0); sbSL.textContent = pct(i0).toFixed(0) + '%';
+      sbNR.textContent = pname(i1); sbSR.textContent = pct(i1).toFixed(0) + '%';
+      sbBig.textContent = tl; sbSmall.textContent = `Round ${D.round} · land wins`;
+      const tot = Math.max(1, D.p[i0].area + D.p[i1].area);
+      claimFill.style.width = Math.round(D.p[i0].area / tot * 100) + '%';
+      claimFill.style.background = colorOf(i0) === 0 ? '#1f9e89' : '#e8553d';
+    }
   }
   function reasonText(loser, why) {
     const you = !(play === 'duo') && isMine(loser), n = pname(loser);
@@ -1007,7 +1027,7 @@
     if (sub) w = Math.max(w, ctx.measureText(sub).width + 40);
     w = Math.min(geo.pw - 16, w);
     const hh = sub ? 66 : 48, cx = geo.ox + geo.pw / 2, cy = geo.oy + geo.ph / 2;
-    PP.rr(cx - w / 2, cy - hh / 2, w, hh, 16); ctx.fillStyle = C.chip; ctx.fill();
+    PP.rr(cx - w / 2, cy - hh / 2, w, hh, 8); ctx.fillStyle = C.chip; ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = C.chipLine; ctx.stroke();
     let fs = 18; ctx.font = `800 ${fs}px ${PP.FONT}`;
     while (fs > 12 && ctx.measureText(msg).width > w - 20) { fs--; ctx.font = `800 ${fs}px ${PP.FONT}`; }
@@ -1021,6 +1041,7 @@
     for (const pd of pads()) {
       const c = C.line[play === 'solo' ? 0 : colorOf(pd.who)];
       const held = padHeld.get(pd.who);
+      ctx.globalAlpha = held ? 0.92 : 0.42;   // poco invasiva a riposo
       PP.circle(pd.x, pd.y, pd.r, C.chip);
       ctx.lineWidth = 2; ctx.strokeStyle = play === 'duo' ? c : C.chipLine;
       ctx.beginPath(); ctx.arc(pd.x, pd.y, pd.r, 0, Math.PI * 2); ctx.stroke();
@@ -1038,13 +1059,14 @@
         ctx.closePath(); ctx.fill();
       }
       PP.circle(pd.x, pd.y, pd.r * 0.16, c);
+      ctx.globalAlpha = 1;
       if (play === 'duo') chip(ctx, `P${pd.who + 1}`, pd.x, pd.y - pd.r - 16, c);
     }
   }
 
   function draw(ctx, W) {
     layout();
-    if (PP.state === 'menu' || (play === 'solo' && !G) || (play !== 'solo' && !D)) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, PP.W, PP.H); return; }
+    if (PP.state === 'menu' || (play === 'solo' && !G) || (play !== 'solo' && !D)) { syncHud(); ctx.fillStyle = C.bg; ctx.fillRect(0, 0, PP.W, PP.H); return; }
     if (play === 'solo') drawSolo(ctx, W); else drawDuel(ctx);
     drawPads(ctx);
   }

@@ -3,18 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#14141f">
   <title>Area Claim</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="game-container">
     <canvas id="game" aria-label="Area Claim game area"></canvas>
 
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Solo · Classic</div>
+      <div class="mode-sub" id="hud-mode-sub"></div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-row">
+        <div class="sb-side left"><div class="sb-name" id="sb-name-l">Score</div><div class="sb-score" id="sb-score-l">0</div></div>
+        <div class="sb-mid"><span class="sb-big" id="sb-mid-big">Level 1</span><span class="sb-small" id="sb-mid-small">Claim 75%</span></div>
+        <div class="sb-side right"><div class="sb-name" id="sb-name-r">Claimed</div><div class="sb-score" id="sb-score-r">0%</div></div>
+      </div>
+      <div id="claim-track"><div id="claim-fill"></div></div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
+
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -29,14 +47,14 @@
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><rect x="8" y="8" width="36" height="36" rx="3" fill="#2a2a3c"/><path d="M8 26h18v8h18v10H8z" fill="#1f9e89"/><path d="M8 26h18v8h18v4H8z" fill="#e9b44c"/><path d="M8 26h18v8h18" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M28 12l10 9M31 11l5 12M27 17l13 1" stroke="#e8553d" stroke-width="2.2" stroke-linecap="round"/><path d="M14 20v6" stroke="#e8553d" stroke-width="2.4"/><rect x="11" y="15" width="6" height="6" transform="rotate(45 14 18)" fill="#1f9e89" stroke="#fff" stroke-width="1.2"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Area Claim</h1>
-            <p class="pp-start-lead">Leave your land, draw a line and get back to claim the area: alone or in a duel.</p>
+            <p class="pp-start-lead">Leave your land, draw a line and get back to claim the area: alone against the tangle, or in a duel. On touch, swipe, tap, or use the small direction pad; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
             <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 52h50v14h82v16H14z" fill="#1f9e89"/><path d="M14 52h50v14h82v6H14z" fill="#e9b44c"/><path d="M14 52h50v14h82" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M96 22l22 16M102 18l10 26M92 30l30 2" stroke="#e8553d" stroke-width="3" stroke-linecap="round"/><path d="M40 30v22" stroke="#e8553d" stroke-width="3"/><rect x="34" y="24" width="12" height="12" transform="rotate(45 40 30)" fill="#1f9e89" stroke="#fff" stroke-width="2"/><circle cx="146" cy="30" r="5" fill="#e9b44c"/><path d="M140 30h12M146 24v12" stroke="#e9b44c" stroke-width="2"/></svg>
             <h2 class="pp-mode-title">Solo</h2>
-            <p class="pp-mode-text">Claim 75% of the field and reveal the hidden pictures.</p>
+            <p class="pp-mode-text">Claim 75% of the field and reveal the hidden pictures. Classic has lives and sparks; Relaxed has neither.</p>
             <div class="pp-seg" role="group" aria-label="Solo mode">
               <button class="seg-btn" type="button" data-solo="classic">Classic</button>
               <button class="seg-btn" type="button" data-solo="relaxed">Relaxed</button>
@@ -44,9 +62,9 @@
             <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 46h34v36H14z" fill="#1d6f63"/><path d="M106 8h40v30h-40z" fill="#8f3e32"/><path d="M48 60h22V30h14v10" fill="none" stroke="#3fd9be" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 30H92v26h24v26" fill="none" stroke="#ff8a6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="79" y="35" width="10" height="10" transform="rotate(45 84 40)" fill="#3fd9be" stroke="#fff" stroke-width="1.6"/><rect x="111" y="77" width="10" height="10" transform="rotate(45 116 82)" fill="#ff8a6e" stroke="#fff" stroke-width="1.6"/><rect x="108" y="14" width="30" height="16" rx="8" fill="#161622"/><text x="123" y="25.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 46h34v36H14z" fill="#1d6f63"/><path d="M106 8h40v30h-40z" fill="#8f3e32"/><path d="M48 60h22V30h14v10" fill="none" stroke="#3fd9be" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 30H92v26h24v26" fill="none" stroke="#ff8a6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="79" y="35" width="10" height="10" transform="rotate(45 84 40)" fill="#3fd9be" stroke="#fff" stroke-width="1.6"/><rect x="111" y="77" width="10" height="10" transform="rotate(45 116 82)" fill="#ff8a6e" stroke="#fff" stroke-width="1.6"/><rect x="108" y="14" width="30" height="16" rx="5" fill="#161622"/><text x="123" y="25.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
-            <p class="pp-mode-text">Territory duel: claim more land or cut the computer's line.</p>
+            <p class="pp-mode-text">Territory duel in 90-second rounds: claim more land, or cut the computer's line while it is out.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
               <button class="seg-btn" type="button" data-level="0">Easy</button>
               <button class="seg-btn" type="button" data-level="1">Normal</button>
@@ -57,13 +75,13 @@
           <article class="pp-mode">
             <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 46h34v36H14z" fill="#1d6f63"/><path d="M106 8h40v30h-40z" fill="#8f3e32"/><path d="M48 60h22V30h14v10" fill="none" stroke="#3fd9be" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 30H92v26h24v26" fill="none" stroke="#ff8a6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="79" y="35" width="10" height="10" transform="rotate(45 84 40)" fill="#3fd9be" stroke="#fff" stroke-width="1.6"/><rect x="111" y="77" width="10" height="10" transform="rotate(45 116 82)" fill="#ff8a6e" stroke="#fff" stroke-width="1.6"/><circle cx="31" cy="64" r="8" fill="#161622"/><text x="31" y="67.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><circle cx="126" cy="23" r="8" fill="#161622"/><text x="126" y="26.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
-            <p class="pp-mode-text">One screen: W A S D and arrows, or a pad each.</p>
+            <p class="pp-mode-text">One screen, best of three rounds: W A S D against the arrows, or a small pad each.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 46h34v36H14z" fill="#1d6f63"/><path d="M106 8h40v30h-40z" fill="#8f3e32"/><path d="M48 60h22V30h14v10" fill="none" stroke="#3fd9be" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 30H92v26h24v26" fill="none" stroke="#ff8a6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="79" y="35" width="10" height="10" transform="rotate(45 84 40)" fill="#3fd9be" stroke="#fff" stroke-width="1.6"/><rect x="111" y="77" width="10" height="10" transform="rotate(45 116 82)" fill="#ff8a6e" stroke="#fff" stroke-width="1.6"/><path d="M28 22a14 14 0 0 1 20 0M32 27a8 8 0 0 1 12 0" fill="none" stroke="#a48bff" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="14" y="8" width="132" height="74" rx="4" fill="#2a2a3c"/><path d="M14 46h34v36H14z" fill="#1d6f63"/><path d="M106 8h40v30h-40z" fill="#8f3e32"/><path d="M48 60h22V30h14v10" fill="none" stroke="#3fd9be" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 30H92v26h24v26" fill="none" stroke="#ff8a6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="79" y="35" width="10" height="10" transform="rotate(45 84 40)" fill="#3fd9be" stroke="#fff" stroke-width="1.6"/><rect x="111" y="77" width="10" height="10" transform="rotate(45 116 82)" fill="#ff8a6e" stroke="#fff" stroke-width="1.6"/><path d="M28 22a14 14 0 0 1 20 0M32 27a8 8 0 0 1 12 0" fill="none" stroke="#1f9e89" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or join a quick match.</p>
+            <p class="pp-mode-text">Play a friend with a code, or join a quick match. Ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
@@ -90,6 +108,5 @@
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="kit.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

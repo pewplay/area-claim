@@ -3,7 +3,7 @@
   "title": "Area Claim",
   "description": "Cut lines across the field to claim land: reveal hidden pictures alone, or duel the computer, a friend on the same screen or a rival online. Free arcade game.",
   "about": "Area Claim is a territory-cutting arcade game in the spirit of the old line-drawing classics. Leave the safe edge or your own land, draw a line across open space and get back home: the area you have closed off is yours.\n\nIn Solo you steer a small diamond along the edge of an open field. A tangle of short coloured lines bounces around the open space; if it touches the line you are drawing, you lose a life, and in Classic mode sparks also run along the borders. The part of the field where the tangle bounces always stays open, so plan your cuts to trap it in a shrinking space. Claim 75 percent of the field to clear the level and uncover a flat-colour picture: a sunset over the hills, a sailing boat, snowy peaks under the moon and a city at night. Classic gives you three lives and saves your best score; Relaxed has no sparks and no lives to lose.\n\nThe duel puts two players on the same grid, each with a small home area and a colour. Go out, draw a loop and come back to add it to your land, even taking land from your rival. While you are outside, your line is your weak spot: if your rival crosses it, you are out of the round. Leaving the field or crossing your own line also loses the round. When the 90 second clock runs out, whoever holds more land wins. Matches are best of three rounds. Play the computer at three levels, a friend on the same device with two sets of keys or two on-screen pads, or a rival online with a match code or a quick match. The game follows the light or dark theme of the site and plays with keyboard, mouse or touch.",
-  "howToPlay": "Steer with the arrow keys, W A S D or the on-screen pad on a phone. Solo: move along the edge, cut into the open field and return to an edge to claim the side without the tangle; claim 75% to clear the level. Duel: you always keep moving; leave your land, draw a loop and come back to claim it. Cut your rival's line while they are outside to win the round, and never leave the field or cross your own line. When time runs out, more land wins; first to two rounds wins the match.",
+  "howToPlay": "Steer with the arrow keys, W A S D, swipe or tap, or the small direction pad on a phone. Solo: move along the edge, cut into the open field and return to an edge to claim the side without the tangle; the big scoreboard up top shows your score, level and claimed percent, and 75% clears the level. Duel: you always keep moving; leave your land, draw a loop and come back to claim it. Cut your rival's line while they are outside to win the round, and never leave the field or cross your own line. When the 90 second clock runs out, more land wins; first to two rounds wins the match. Online, the mini ping sits bottom-left.",
   "controls": [
     {
       "input": "Arrow keys / WASD",
@@ -14,16 +14,20 @@
       "action": "Player 1 and Player 2 in a 2-player game on one keyboard"
     },
     {
-      "input": "On-screen pad",
-      "action": "Move or turn on phones and tablets (in 2 players each player has their own pad)"
-    },
-    {
       "input": "Swipe or tap",
       "action": "Change direction (in 2 players, on your half of the screen)"
     },
     {
+      "input": "Direction pad (touch)",
+      "action": "Move or turn on phones and tablets (in 2 players each player has their own small pad)"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Enter or exit fullscreen"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
     }
   ],
   "tips": [
@@ -52,7 +56,7 @@
     },
     {
       "question": "Can I play Area Claim online?",
-      "answer": "Yes. Choose Online, then create a match and share the code with a friend, join with a code, or use Quick match to meet another player. There is no chat."
+      "answer": "Yes. Choose Online, then create a match and share the code with a friend, join with a code, or use Quick match to meet another player. A mini ping readout sits bottom-left while you play. There is no chat."
     },
     {
       "question": "Can two people play on the same device?",
@@ -60,7 +64,7 @@
     },
     {
       "question": "Can I play on my phone?",
-      "answer": "Yes. Use the on-screen pad, or swipe and tap. The field turns to fill a tall screen."
+      "answer": "Yes. Swipe or tap to steer, or use the small direction pad. The field turns to fill a tall screen, and the red button top-right switches to fullscreen."
     }
   ],
   "category": "Arcade",
